@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Music Bar</title>
+  <style>
+    :root {
+      --bars: 60; /* ✅ More bars for full-width coverage */
+    }
+
+    /* ✅ Only Bars Floating — No Background */
+    #viz {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 80px; /* Footer visual size */
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 6px;
+      z-index: 999999;
+      pointer-events: none; /* So it doesn't block buttons */
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    /* ✅ Hide on scroll with clean vanish */
+    #viz.hide {
+      opacity: 0;
+      transform: translateY(60px);
+      pointer-events: none;
+    }
+
+    /* ✅ Neon Glowing Bars */
+    .bar {
+      width: 5px;
+      height: 100%;
+      background: linear-gradient(180deg, #ff00ff, #00ffe7);
+      border-radius: 4px;
+      filter: drop-shadow(0 0 12px rgba(255, 0, 200, 0.8));
+      transform-origin: bottom;
+      transform: scaleY(0.25); /* ✅ Minimal pulse base */
+      transition: transform 80ms linear;
+    }
+  </style>
+</head>
+<body>
+  <div id="viz"></div>
+
+  <script>
+    (function () {
+      const viz = document.getElementById("viz");
+      const BAR_COUNT = 60; // ✅ Full width coverage with small bars
+      const bars = [];
+
+      // ✅ Create bars evenly across bottom
+      for (let i = 0; i < BAR_COUNT; i++) {
+        const bar = document.createElement("div");
+        bar.classList.add("bar");
+        viz.appendChild(bar);
+        bars.push(bar);
+      }
+
+      // ✅ Idle pulse animation (alive effect)
+      let t = 0;
+      function animate() {
+        t += 0.05;
+        bars.forEach((bar, i) => {
+          const pulse = (Math.sin(t + i * 0.25) + 1) / 2;
+          const scaleY = 0.25 + pulse * 0.8; // ✅ Boosted visibility
+          bar.style.transform = `scaleY(${scaleY.toFixed(2)})`;
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      // ✅ Scroll Hide + Return on Scroll Up
+      let lastY = window.scrollY;
+      window.addEventListener("scroll", () => {
+        const newY = window.scrollY;
+        if (newY > lastY) {
+          viz.classList.add("hide"); // Scroll down → hide
+        } else {
+          viz.classList.remove("hide"); // Scroll up → show back
+        }
+        lastY = newY;
+      });
+    })();
+  </script>
+</body>
+</html>
